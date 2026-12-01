@@ -2,8 +2,9 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Capybara Run - Dark Cozy Pixel (Full Screen)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Capybara Run - Dark Cozy Pixel</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23272042'/><rect x='4' y='5' width='8' height='7' fill='%238c5a36'/><rect x='6' y='2' width='4' height='3' fill='%23ffa726'/></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -21,7 +22,7 @@
             <div id="hud">
                 <div class="hud-left">
                     <div id="lives" aria-label="Nyawa"></div>
-                    <div class="stat-pill">
+                    <div class="stat-pill coin-pill">
                         <span class="icon-coin"></span>
                         <span id="coin">0</span>
                     </div>
@@ -33,7 +34,7 @@
                         <span id="score">0</span>
                     </div>
                     <div class="stat-pill best-pill">
-                        <span class="label">TERBAIK</span>
+                        <span class="label">BEST</span>
                         <span id="best">0</span>
                     </div>
                     <button id="mute-button" class="icon-btn" type="button" title="Suara (M)" aria-label="Toggle Suara">&#128266;</button>
@@ -51,7 +52,7 @@
                     <h1>CAPYBARA RUN</h1>
                     <p class="subtitle">Lari santai menembus malam berbintang bersama jeruk yuzu kesayangan.</p>
                     <div class="controls-hint">
-                        <span>[SPASI / KLIK] Lompat &amp; Lompat 2x</span>
+                        <span>[TAP LAYAR / SPASI] Lompat &amp; Lompat 2x</span>
                         <span>[P] Jeda &bull; [M] Suara &bull; [F] Full Screen</span>
                     </div>
                     <button id="start-button" class="pixel-btn" type="button">MULAI LARI</button>
@@ -62,7 +63,7 @@
             <div id="overlay-pause" class="overlay" style="display: none;">
                 <div class="panel">
                     <h2>PERMAINAN DIJEDA</h2>
-                    <p class="subtitle">Tekan <strong>P</strong>, <strong>ESC</strong>, atau klik tombol di bawah untuk lanjut.</p>
+                    <p class="subtitle">Tekan <strong>P</strong>, <strong>ESC</strong>, atau ketuk tombol di bawah untuk lanjut.</p>
                     <button id="resume-button" class="pixel-btn" type="button">LANJUTKAN</button>
                 </div>
             </div>
@@ -86,7 +87,7 @@
                             <span id="final_best" class="s-val accent">0</span>
                         </div>
                     </div>
-                    <button id="retry-button" class="pixel-btn" type="button">MAIN LAGI (ENTER)</button>
+                    <button id="retry-button" class="pixel-btn" type="button">MAIN LAGI</button>
                 </div>
             </div>
         </div>
