@@ -2,9 +2,9 @@
     'use strict';
 
     /* =====================================================
-       CAPYBARA RUN - DARK COZY PIXEL EDITION (FULL SCREEN)
-       - Tampilan penuh 100vw x 100vh + tombol Native Fullscreen (F)
-       - Loop requestAnimationFrame + delta time
+       CAPYBARA RUN - DARK COZY PIXEL EDITION (RESPONSIVE MOBILE & DESKTOP)
+       - Resolusi kanvas dinamis mengikuti rasio layar (piksel 1:1 anti gepeng)
+       - Mendukung HP portrait, HP landscape, dan layar penuh desktop
        - 3 nyawa, lompat ganda (2x) + salto, pickup nyawa
        - Sprite piksel Capybara + Jeruk Yuzu (6 frame lari + pose udara)
        - 4 Zona malam hangat dengan paralaks, lentera & kunang-kunang
@@ -13,7 +13,6 @@
 
     // ---------- Pengaturan ----------
     const CFG = {
-        logicalH: 450,
         ground: 58,          // tinggi tanah dari bawah layar (px)
         capyW: 96,
         capyH: 76,
@@ -108,14 +107,33 @@
     const fsBtn = $('fullscreen-button');
 
     let logicalW = 800;
+    let logicalH = 450;
+
     function resizeCanvas() {
-        const w = window.innerWidth || board.clientWidth || 800;
-        const h = window.innerHeight || board.clientHeight || 450;
-        const ratio = w / Math.max(1, h);
-        logicalW = Math.max(480, Math.round(CFG.logicalH * ratio));
+        const rect = board.getBoundingClientRect();
+        const w = Math.max(1, rect.width || window.innerWidth || 800);
+        const h = Math.max(1, rect.height || window.innerHeight || 450);
+        const ratio = w / h;
+
+        if (ratio >= 1) {
+            // Mode Landscape / Desktop
+            logicalH = 450;
+            logicalW = Math.round(logicalH * ratio);
+        } else {
+            // Mode Portrait HP: jaga lebar jarak pandang tetap luas & piksel kotak 1:1
+            logicalW = 540;
+            logicalH = Math.round(logicalW / ratio);
+        }
+
         canvas.width = logicalW;
-        canvas.height = CFG.logicalH;
-        CFG.capyX = Math.max(54, Math.min(140, Math.round(logicalW * 0.1)));
+        canvas.height = logicalH;
+
+        const isPortrait = ratio < 1;
+        CFG.ground = isPortrait ? 72 : 58;
+        CFG.capyW = isPortrait ? 86 : 96;
+        CFG.capyH = isPortrait ? 68 : 76;
+        CFG.capyX = isPortrait ? 46 : Math.max(54, Math.min(140, Math.round(logicalW * 0.1)));
+
         ctx.imageSmoothingEnabled = false;
     }
     window.addEventListener('resize', resizeCanvas);
@@ -124,7 +142,8 @@
     // ---------- Native Browser Fullscreen ----------
     function toggleFullscreen() {
         if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
+            const req = board.requestFullscreen || document.documentElement.requestFullscreen;
+            if (req) req.call(board).catch(() => {});
         } else {
             document.exitFullscreen().catch(() => {});
         }
@@ -230,7 +249,6 @@
         }
     };
 
-    // Melodi cozy malam lo-fi chiptune
     const BGM_NOTES = [
         261.63, 329.63, 392.00, 493.88,
         440.00, 392.00, 329.63, 293.66,
@@ -296,7 +314,7 @@
         });
     }
 
-    // ---------- Generator Sprite Piksel Capybara (Offscreen Canvas) ----------
+    // ---------- Generator Sprite Piksel Capybara ----------
     const capyFrames = [];
     function buildCapybaraSprites() {
         const W = 32, H = 26;
@@ -390,10 +408,10 @@
 
     function createAmbientParticles() {
         const stars = [];
-        for (let i = 0; i < 80; i++) {
+        for (let i = 0; i < 90; i++) {
             stars.push({
                 x: Math.random() * 2400,
-                y: 16 + Math.random() * 230,
+                yRatio: Math.random(),
                 size: Math.random() < 0.3 ? 3 : 2,
                 phase: Math.random() * Math.PI * 2,
             });
@@ -402,7 +420,7 @@
         for (let i = 0; i < 34; i++) {
             fireflies.push({
                 x: Math.random() * 2400,
-                y: 140 + Math.random() * 230,
+                hOffset: 16 + Math.random() * 210,
                 vx: -12 - Math.random() * 18,
                 phase: Math.random() * Math.PI * 2,
             });
@@ -467,7 +485,7 @@
         S.floats.push({
             text,
             x,
-            y: CFG.logicalH - bottom,
+            y: logicalH - bottom,
             vy: -48,
             life: 0,
             max: 0.75,
@@ -478,7 +496,7 @@
     function jumpRing() {
         S.rings.push({
             x: CFG.capyX + CFG.capyW * 0.48,
-            y: CFG.logicalH - (CFG.ground + S.y + 12),
+            y: logicalH - (CFG.ground + S.y + 12),
             r: 8,
             life: 0,
             max: 0.32,
@@ -530,9 +548,9 @@
             S.spinning = true;
             S.spin = 0;
             jumpRing();
-            floatText('2x!', CFG.capyX + CFG.capyW * 0.45, CFG.ground + S.y + 68, '#ffd966');
+            floatText('2x!', CFG.capyX + CFG.capyW * 0.45, CFG.ground + S.y + 62, '#ffd966');
         } else {
-            spawnDust(5, 24);
+            spawnDust(5, 22);
         }
     }
 
@@ -641,7 +659,6 @@
         S.sinceSpawn = 0;
         S.nextGap = 460 + S.speed * 0.52 + Math.random() * S.speed * 0.68;
 
-        // Pickup nyawa (muncul jika nyawa berkurang)
         if (S.lives < CFG.maxLives && !cluster && Math.random() < 0.3) {
             S.hearts.push({ x: x + S.nextGap * 0.5, h: 86 });
         }
@@ -665,10 +682,11 @@
 
     function spawnStreak() {
         if (S.particles.length > 75) return;
+        const maxSkyY = Math.max(120, logicalH - CFG.ground - 40);
         S.particles.push({
             type: 'streak',
             x: logicalW + 20,
-            y: 80 + Math.random() * (CFG.logicalH - 160),
+            y: 70 + Math.random() * maxSkyY,
             vx: -S.speed * (1.7 + Math.random() * 0.7),
             len: 44 + Math.random() * 90,
             life: 0,
@@ -717,7 +735,7 @@
         S.jumps = 1;
         S.spinning = false;
         S.spin = 0;
-        floatText('-1', CFG.capyX + CFG.capyW * 0.5, CFG.ground + 95, '#ff758f');
+        floatText('-1', CFG.capyX + CFG.capyW * 0.5, CFG.ground + 90, '#ff758f');
     }
 
     function gameOver() {
@@ -787,7 +805,7 @@
                 S.jumps = 0;
                 S.spinning = false;
                 S.spin = 0;
-                spawnDust(7, 22);
+                spawnDust(7, 20);
                 if (S.jumpBuffer > 0) doJump();
             }
         }
@@ -798,12 +816,11 @@
             S.animT += dt * (2.1 + S.speed / 400);
             S.dustT -= dt;
             if (S.dustT <= 0 && S.landT <= 0) {
-                spawnDust(1, 18);
+                spawnDust(1, 16);
                 S.dustT = 0.16;
             }
         }
 
-        // Garis kecepatan saat ngebut
         if (S.speed > 520 && Math.random() < dt * 10 * ((S.speed - 520) / 300)) {
             spawnStreak();
         }
@@ -811,10 +828,10 @@
         // Kunang-kunang malam
         for (const f of S.fireflies) {
             f.x += (f.vx - dx * 0.15) * dt;
-            f.y += Math.sin(S.time * 2.2 + f.phase) * 14 * dt;
+            f.hOffset += Math.sin(S.time * 2.2 + f.phase) * 14 * dt;
             if (f.x < -20) {
                 f.x = logicalW + 20 + Math.random() * 80;
-                f.y = 140 + Math.random() * 230;
+                f.hOffset = 16 + Math.random() * 210;
             }
         }
 
@@ -972,25 +989,29 @@
     }
 
     function drawBackground(pal) {
+        const baseGroundY = logicalH - CFG.ground;
+
         // Gradasi langit malam
-        const grad = ctx.createLinearGradient(0, 0, 0, CFG.logicalH - CFG.ground);
+        const grad = ctx.createLinearGradient(0, 0, 0, baseGroundY);
         grad.addColorStop(0, pal.skyTop);
         grad.addColorStop(1, pal.skyBot);
         ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, logicalW, CFG.logicalH);
+        ctx.fillRect(0, 0, logicalW, logicalH);
 
-        // Bintang piksel berkedip
+        // Bintang piksel menyebar merata di langit (aman untuk portrait tinggi maupun landscape)
         const spanW = logicalW + 60;
+        const skyAreaH = Math.max(180, baseGroundY - 120);
         for (const st of S.stars) {
             const sx = (((st.x - S.scroll * 0.03) % spanW) + spanW) % spanW - 30;
+            const sy = 20 + st.yRatio * skyAreaH;
             const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(S.time * 2.4 + st.phase));
             ctx.fillStyle = `rgba(255, 244, 214, ${alpha.toFixed(2)})`;
-            ctx.fillRect(Math.round(sx), Math.round(st.y), st.size, st.size);
+            ctx.fillRect(Math.round(sx), Math.round(sy), st.size, st.size);
         }
 
         // Bulan sabit hangat + aura cahaya
-        const moonX = logicalW - Math.max(120, Math.round(logicalW * 0.14));
-        const moonY = 82;
+        const moonX = logicalW - Math.max(90, Math.round(logicalW * 0.16));
+        const moonY = Math.max(82, Math.round(logicalH * 0.15));
         const glow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 75);
         glow.addColorStop(0, 'rgba(255, 232, 175, 0.25)');
         glow.addColorStop(1, 'rgba(255, 232, 175, 0)');
@@ -1003,32 +1024,31 @@
         ctx.fillStyle = pal.skyTop;
         ctx.fillRect(moonX - 6, moonY - 18, 24, 24);
 
-        // Bukit jauh (paralaks 0.12x)
+        // Bukit jauh menapak ke garis tanah (paralaks 0.12x)
         ctx.fillStyle = pal.farHill;
         const stepFar = 160;
         const offFar = -(S.scroll * 0.12) % stepFar;
         for (let x = offFar - stepFar; x < logicalW + stepFar; x += stepFar) {
             const rx = Math.round(x);
-            ctx.fillRect(rx, 240, stepFar + 2, 160);
-            ctx.fillRect(rx + 24, 212, 112, 30);
-            ctx.fillRect(rx + 48, 192, 64, 22);
+            ctx.fillRect(rx, baseGroundY - 152, stepFar + 2, 152);
+            ctx.fillRect(rx + 24, baseGroundY - 180, 112, 30);
+            ctx.fillRect(rx + 48, baseGroundY - 200, 64, 22);
         }
 
-        // Bukit tengah (paralaks 0.25x)
+        // Bukit tengah menapak ke garis tanah (paralaks 0.25x)
         ctx.fillStyle = pal.midHill;
         const stepMid = 140;
         const offMid = -(S.scroll * 0.25) % stepMid;
         for (let x = offMid - stepMid; x < logicalW + stepMid; x += stepMid) {
             const rx = Math.round(x);
-            ctx.fillRect(rx, 276, stepMid + 2, 130);
-            ctx.fillRect(rx + 18, 254, 96, 24);
-            ctx.fillRect(rx + 40, 240, 52, 16);
+            ctx.fillRect(rx, baseGroundY - 116, stepMid + 2, 116);
+            ctx.fillRect(rx + 18, baseGroundY - 138, 96, 24);
+            ctx.fillRect(rx + 40, baseGroundY - 152, 52, 16);
         }
 
         // Siluet pohon pinus & tiang lentera hangat (paralaks 0.5x)
         const stepTree = 190;
         const offTree = -(S.scroll * 0.5) % stepTree;
-        const baseGroundY = CFG.logicalH - CFG.ground;
         for (let x = offTree - stepTree; x < logicalW + stepTree; x += stepTree) {
             const rx = Math.round(x);
             ctx.fillStyle = pal.tree;
@@ -1057,19 +1077,20 @@
             ctx.fillRect(lx - 8, ly + 8, 4, 6);
         }
 
-        // Kunang-kunang hangat
+        // Kunang-kunang hangat di sekitar pepohonan
         for (const f of S.fireflies) {
             if (f.x > logicalW + 30) continue;
+            const fy = baseGroundY - f.hOffset;
             const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(S.time * 4.5 + f.phase));
             ctx.fillStyle = pal.firefly;
             ctx.globalAlpha = pulse;
-            ctx.fillRect(Math.round(f.x), Math.round(f.y), 3, 3);
+            ctx.fillRect(Math.round(f.x), Math.round(fy), 3, 3);
             ctx.globalAlpha = 1;
         }
     }
 
     function drawGround(pal) {
-        const y = CFG.logicalH - CFG.ground;
+        const y = logicalH - CFG.ground;
         ctx.fillStyle = pal.groundBody;
         ctx.fillRect(0, y, logicalW, CFG.ground);
 
@@ -1090,7 +1111,7 @@
 
     function drawBombCrate(b) {
         const x = Math.round(b.x);
-        const y = Math.round(CFG.logicalH - CFG.ground - b.h);
+        const y = Math.round(logicalH - CFG.ground - b.h);
 
         ctx.fillStyle = '#3b2421';
         ctx.fillRect(x, y, b.w, b.h);
@@ -1117,7 +1138,7 @@
     function drawCoin(c) {
         const bob = Math.sin(S.time * 4.5 + c.x * 0.02) * 3;
         const x = Math.round(c.x);
-        const y = Math.round(CFG.logicalH - CFG.ground - c.h - 24 - bob);
+        const y = Math.round(logicalH - CFG.ground - c.h - 24 - bob);
         const phase = Math.abs(Math.sin(S.time * 5 + c.x * 0.03));
         const w = Math.max(6, Math.round(20 * phase));
         const ox = x + Math.round((20 - w) / 2);
@@ -1135,7 +1156,7 @@
     function drawHeartPickup(h) {
         const bob = Math.sin(S.time * 5) * 4;
         const x = Math.round(h.x);
-        const y = Math.round(CFG.logicalH - CFG.ground - h.h - 24 - bob);
+        const y = Math.round(logicalH - CFG.ground - h.h - 24 - bob);
 
         ctx.fillStyle = '#ff5c77';
         ctx.fillRect(x + 2, y + 4, 20, 10);
@@ -1168,12 +1189,12 @@
         }
 
         const drawX = CFG.capyX + CFG.capyW / 2;
-        const drawY = CFG.logicalH - CFG.ground - S.y - CFG.capyH / 2;
+        const drawY = logicalH - CFG.ground - S.y - CFG.capyH / 2;
 
         const shadowScale = 1 / (1 + S.y / 220);
         ctx.fillStyle = `rgba(8, 6, 14, ${(0.25 + 0.45 * shadowScale).toFixed(2)})`;
-        const sw = Math.round(68 * shadowScale);
-        ctx.fillRect(Math.round(drawX - sw / 2), CFG.logicalH - CFG.ground - 3, sw, 6);
+        const sw = Math.round(62 * shadowScale);
+        ctx.fillRect(Math.round(drawX - sw / 2), logicalH - CFG.ground - 3, sw, 6);
 
         ctx.save();
         ctx.translate(Math.round(drawX), Math.round(drawY));
@@ -1198,14 +1219,14 @@
             const alpha = 1 - p.life / p.max;
             if (p.type === 'dust') {
                 ctx.fillStyle = `rgba(214, 198, 178, ${(alpha * 0.7).toFixed(2)})`;
-                ctx.fillRect(Math.round(p.x), Math.round(CFG.logicalH - p.y), p.size, p.size);
+                ctx.fillRect(Math.round(p.x), Math.round(logicalH - p.y), p.size, p.size);
             } else if (p.type === 'streak') {
                 ctx.fillStyle = `rgba(255, 244, 214, ${(alpha * 0.22).toFixed(2)})`;
                 ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.round(p.len), 2);
             } else if (p.type === 'boom') {
                 ctx.fillStyle = p.color;
                 ctx.globalAlpha = alpha;
-                ctx.fillRect(Math.round(p.x), Math.round(CFG.logicalH - p.y), p.size, p.size);
+                ctx.fillRect(Math.round(p.x), Math.round(logicalH - p.y), p.size, p.size);
                 ctx.globalAlpha = 1;
             }
         }
@@ -1222,14 +1243,15 @@
             ctx.globalAlpha = 1;
         }
 
+        const maxDim = Math.max(logicalW, logicalH);
         const vig = ctx.createRadialGradient(
-            logicalW / 2, CFG.logicalH / 2, logicalW * 0.34,
-            logicalW / 2, CFG.logicalH / 2, logicalW * 0.68
+            logicalW / 2, logicalH / 2, maxDim * 0.34,
+            logicalW / 2, logicalH / 2, maxDim * 0.72
         );
         vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
         vig.addColorStop(1, 'rgba(8, 6, 16, 0.42)');
         ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, logicalW, CFG.logicalH);
+        ctx.fillRect(0, 0, logicalW, logicalH);
     }
 
     function render() {
