@@ -19,6 +19,7 @@
     padding: 0;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -28,11 +29,13 @@ html, body {
     color: var(--text-main);
     font-family: 'Press Start 2P', monospace;
     overflow: hidden;
+    touch-action: none;
 }
 
 #game-wrapper {
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -46,6 +49,7 @@ html, body {
     box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
     overflow: hidden;
     cursor: pointer;
+    touch-action: none;
 }
 
 #game-canvas {
@@ -78,13 +82,13 @@ html, body {
 /* HUD */
 #hud {
     position: absolute;
-    top: 18px;
-    left: 22px;
-    right: 22px;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     z-index: 10;
     pointer-events: none;
 }
@@ -92,23 +96,22 @@ html, body {
 .hud-left, .hud-right {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
 }
 
 #lives {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(18, 14, 28, 0.78);
+    gap: 5px;
+    background: rgba(18, 14, 28, 0.8);
     border: 2px solid #48385a;
-    padding: 7px 11px;
+    padding: 6px 8px;
     box-shadow: 0 3px 0 #09070f;
 }
 
 .heart {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
 }
 
@@ -138,13 +141,14 @@ html, body {
 .stat-pill {
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(18, 14, 28, 0.78);
+    gap: 6px;
+    background: rgba(18, 14, 28, 0.8);
     border: 2px solid #48385a;
-    padding: 9px 13px;
+    padding: 8px 10px;
     font-size: 11px;
     color: var(--text-main);
     box-shadow: 0 3px 0 #09070f;
+    white-space: nowrap;
 }
 
 .stat-pill .label {
@@ -158,8 +162,9 @@ html, body {
 
 .icon-coin {
     display: inline-block;
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
     background: var(--accent-gold);
     border: 2px solid #9e6b14;
     box-shadow: inset -2px -2px 0 #d99b26;
@@ -167,12 +172,13 @@ html, body {
 
 .icon-btn {
     pointer-events: auto;
+    flex-shrink: 0;
     background: rgba(28, 22, 42, 0.9);
     border: 2px solid #5c4970;
     color: var(--text-main);
-    font-size: 15px;
-    width: 36px;
-    height: 36px;
+    font-size: 14px;
+    width: 34px;
+    height: 34px;
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -192,21 +198,24 @@ html, body {
 /* Banner Nama Zona */
 #banner {
     position: absolute;
-    top: 72px;
+    top: 66px;
     left: 50%;
     transform: translateX(-50%) translateY(-10px);
-    background: rgba(20, 15, 32, 0.86);
+    background: rgba(20, 15, 32, 0.88);
     border: 2px solid var(--accent-amber);
     color: var(--accent-amber);
-    padding: 9px 18px;
-    font-size: 10px;
-    letter-spacing: 0.5px;
+    padding: 8px 14px;
+    font-size: 9px;
+    letter-spacing: 0.4px;
     opacity: 0;
     pointer-events: none;
     z-index: 9;
     box-shadow: 0 4px 0 #09070f;
     transition: opacity 0.35s ease, transform 0.35s ease;
     white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 #banner.on {
@@ -233,8 +242,8 @@ html, body {
     box-shadow:
         0 0 0 4px var(--panel-shadow),
         0 14px 36px rgba(0, 0, 0, 0.8);
-    padding: 26px 30px;
-    max-width: 500px;
+    padding: 24px 26px;
+    max-width: 480px;
     width: 100%;
     text-align: center;
 }
@@ -245,7 +254,7 @@ html, body {
     border: 2px solid var(--accent-amber);
     color: var(--accent-amber);
     font-size: 8px;
-    padding: 5px 10px;
+    padding: 5px 9px;
     margin-bottom: 14px;
 }
 
@@ -256,25 +265,25 @@ html, body {
 }
 
 .panel h1 {
-    font-size: clamp(18px, 3vw, 26px);
+    font-size: clamp(16px, 4.5vw, 25px);
     color: var(--text-main);
     text-shadow: 3px 3px 0 #1f162e;
     margin-bottom: 12px;
-    line-height: 1.3;
+    line-height: 1.35;
 }
 
 .panel h2 {
-    font-size: clamp(15px, 2.5vw, 21px);
+    font-size: clamp(14px, 4vw, 20px);
     color: var(--text-main);
     text-shadow: 3px 3px 0 #1f162e;
     margin-bottom: 14px;
 }
 
 .subtitle {
-    font-size: 10px;
-    line-height: 1.7;
+    font-size: 9px;
+    line-height: 1.75;
     color: var(--text-muted);
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .controls-hint {
@@ -283,35 +292,36 @@ html, body {
     gap: 8px;
     background: rgba(12, 9, 20, 0.65);
     border: 2px solid #3c2f4d;
-    padding: 10px 12px;
-    font-size: 9px;
+    padding: 10px 10px;
+    font-size: 8px;
+    line-height: 1.5;
     color: #dfd3eb;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .summary-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 18px;
 }
 
 .summary-item {
     background: rgba(12, 9, 20, 0.72);
     border: 2px solid #3c2f4d;
-    padding: 10px 6px;
+    padding: 10px 4px;
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
 .s-label {
-    font-size: 8px;
+    font-size: 7px;
     color: var(--text-muted);
 }
 
 .s-val {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--text-main);
 }
 
@@ -330,7 +340,7 @@ html, body {
     background: var(--btn-bg);
     border: 3px solid #f7b279;
     box-shadow: 0 4px 0 var(--btn-shadow);
-    padding: 12px 20px;
+    padding: 13px 18px;
     cursor: pointer;
     transition: transform 0.08s ease, background 0.15s ease;
 }
@@ -344,24 +354,46 @@ html, body {
     box-shadow: 0 1px 0 var(--btn-shadow);
 }
 
-@media (max-width: 640px) {
+/* Penyesuaian Layar HP (360px - 560px) */
+@media (max-width: 560px) {
     #hud {
-        top: 10px;
-        left: 10px;
-        right: 10px;
+        top: max(10px, env(safe-area-inset-top));
+        left: 8px;
+        right: 8px;
+        gap: 4px;
     }
-    .stat-pill {
-        padding: 6px 8px;
-        font-size: 9px;
+    .hud-left, .hud-right {
+        gap: 4px;
+    }
+    #lives {
+        padding: 5px 6px;
+        gap: 3px;
     }
     .heart {
-        width: 17px;
-        height: 17px;
+        width: 14px;
+        height: 14px;
+    }
+    .stat-pill {
+        padding: 6px 6px;
+        font-size: 8px;
+        gap: 4px;
+    }
+    .stat-pill .label {
+        font-size: 7px;
+    }
+    .icon-coin {
+        width: 9px;
+        height: 9px;
     }
     .icon-btn {
-        width: 30px;
-        height: 30px;
-        font-size: 13px;
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+    }
+    #banner {
+        top: 52px;
+        font-size: 8px;
+        padding: 6px 10px;
     }
     .panel {
         padding: 18px 14px;
