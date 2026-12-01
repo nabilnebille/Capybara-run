@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Capybara Run - Dark Cozy Pixel (Full Screen)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-wrapper">
+        <div id="board">
+            <canvas id="game-canvas"></canvas>
+
+            <!-- Efek Kilatan Merah Saat Terkena Bom -->
+            <div id="flash"></div>
+
+            <!-- HUD Atas -->
+            <div id="hud">
+                <div class="hud-left">
+                    <div id="lives" aria-label="Nyawa"></div>
+                    <div class="stat-pill">
+                        <span class="icon-coin"></span>
+                        <span id="coin">0</span>
+                    </div>
+                </div>
+
+                <div class="hud-right">
+                    <div class="stat-pill">
+                        <span class="label">SKOR</span>
+                        <span id="score">0</span>
+                    </div>
+                    <div class="stat-pill best-pill">
+                        <span class="label">TERBAIK</span>
+                        <span id="best">0</span>
+                    </div>
+                    <button id="mute-button" class="icon-btn" type="button" title="Suara (M)" aria-label="Toggle Suara">&#128266;</button>
+                    <button id="fullscreen-button" class="icon-btn" type="button" title="Layar Penuh (F)" aria-label="Toggle Layar Penuh">&#x26F6;</button>
+                </div>
+            </div>
+
+            <!-- Banner Zona -->
+            <div id="banner">Zona 1 - Hutan Pegunungan</div>
+
+            <!-- Overlay Mulai -->
+            <div id="overlay-start" class="overlay">
+                <div class="panel">
+                    <div class="badge">DARK COZY PIXEL EDITION</div>
+                    <h1>CAPYBARA RUN</h1>
+                    <p class="subtitle">Lari santai menembus malam berbintang bersama jeruk yuzu kesayangan.</p>
+                    <div class="controls-hint">
+                        <span>[SPASI / KLIK] Lompat &amp; Lompat 2x</span>
+                        <span>[P] Jeda &bull; [M] Suara &bull; [F] Full Screen</span>
+                    </div>
+                    <button id="start-button" class="pixel-btn" type="button">MULAI LARI</button>
+                </div>
+            </div>
+
+            <!-- Overlay Jeda -->
+            <div id="overlay-pause" class="overlay" style="display: none;">
+                <div class="panel">
+                    <h2>PERMAINAN DIJEDA</h2>
+                    <p class="subtitle">Tekan <strong>P</strong>, <strong>ESC</strong>, atau klik tombol di bawah untuk lanjut.</p>
+                    <button id="resume-button" class="pixel-btn" type="button">LANJUTKAN</button>
+                </div>
+            </div>
+
+            <!-- Overlay Game Over -->
+            <div id="game-over" class="overlay" style="display: none;">
+                <div class="panel gameover-panel">
+                    <div class="badge danger">YAH, TERTABRAK BOM!</div>
+                    <h2>GAME OVER</h2>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="s-label">SKOR AKHIR</span>
+                            <span id="final_score" class="s-val">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="s-label">KOIN</span>
+                            <span id="final_coin" class="s-val gold">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="s-label">REKOR</span>
+                            <span id="final_best" class="s-val accent">0</span>
+                        </div>
+                    </div>
+                    <button id="retry-button" class="pixel-btn" type="button">MAIN LAGI (ENTER)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
